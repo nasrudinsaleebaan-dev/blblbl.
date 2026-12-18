@@ -26,10 +26,12 @@ jobs:
 
       - name: Build APK
         run: |
-          PROJECT_DIR=$(dirname "$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
-          test -n "$PROJECT_DIR" || { echo "Gradle project not found"; exit 1; }
+          APP_BUILD_FILE=$(find project -type f \( -path '*/app/build.gradle' -o -path '*/app/build.gradle.kts' \) -print -quit)
+          test -n "$APP_BUILD_FILE" || { echo "App build file not found"; exit 1; }
+          PROJECT_DIR=$(dirname "$(dirname "$APP_BUILD_FILE")")
           cd "$PROJECT_DIR"
-          gradle tasks --all
+          echo "Building from: $PROJECT_DIR"
+          gradle :app:tasks --all
           gradle :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
