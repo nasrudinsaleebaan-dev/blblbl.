@@ -25,22 +25,38 @@ jobs:
       - name: Extract Android project
         run: unzip -q -o project/ZaadExchanger-AndroidStudio-2.zip -d project/unpacked
 
+      - name: Fix JVM targets
+        run: |
+          FILE=$(find project/unpacked -path '*/app/build.gradle.kts' -print -quit)
+          test -n "$FILE"
+          python3 - "$FILE" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          s = p.read_text()
+          s = s.replace(
+              '    compileSdk = 35',
+              '''    compileSdk = 35
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }'''
+          )
+          p.write_text(s)
+          PY
+
       - name: Build APK
         run: |
-          APP_BUILD_FILE=$(find project/unpacked -type f \( -path '*/app/build.gradle' -o -path '*/app/build.gradle.kts' \) -print -quit)
-          test -n "$APP_BUILD_FILE" || { echo "App build file not found"; find project/unpacked -type f | head -60; exit 1; }
-          PROJECT_DIR=$(dirname "$(dirname "$APP_BUILD_FILE")")
-          cd "$PROJECT_DIR"
-          echo "Building from: $PROJECT_DIR"
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew :app:assembleDebug --stacktrace
-          else
-            gradle :app:assembleDebug --stacktrace
-          fi
+          cd project/unpacked
+          gradle :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: ZaadExchanger-APK
-          path: project/unpacked/**/app/build/outputs/apk/debug/*.apk
+          path: project/unpacked/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
