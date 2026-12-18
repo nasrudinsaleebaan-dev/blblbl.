@@ -30,7 +30,7 @@ jobs:
           test -n "$PROJECT_DIR" || { echo "Gradle project not found"; exit 1; }
           cd "$PROJECT_DIR"
           gradle tasks --all
-          gradle assembleDebug
+          gradle :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
