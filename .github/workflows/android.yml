@@ -29,6 +29,7 @@ jobs:
           PROJECT_DIR=$(dirname "$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
           test -n "$PROJECT_DIR" || { echo "Gradle project not found"; exit 1; }
           cd "$PROJECT_DIR"
+          gradle tasks --all
           gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
