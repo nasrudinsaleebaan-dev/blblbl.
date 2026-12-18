@@ -1,6 +1,7 @@
-name: Build ZaadExchanger APK
+name: Build Android APK
 
 on:
+  push:
   workflow_dispatch:
 
 jobs:
@@ -14,25 +15,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
-        run: |
-          unzip -o hage.pr.zip -d project
-
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.7'
+
+      - name: Extract outer ZIP
+        run: unzip -q -o hage.pr.zip -d project
+
+      - name: Extract Android project
+        run: unzip -q -o project/ZaadExchanger-AndroidStudio-2.zip -d project/unpacked
 
       - name: Build APK
         run: |
-          APP_BUILD_FILE=$(find project -type f \( -path '*/app/build.gradle' -o -path '*/app/build.gradle.kts' \) -print -quit)
-          test -n "$APP_BUILD_FILE" || { echo "App build file not found"; find project -type f | head -60; exit 1; }
+          APP_BUILD_FILE=$(find project/unpacked -type f \( -path '*/app/build.gradle' -o -path '*/app/build.gradle.kts' \) -print -quit)
+          test -n "$APP_BUILD_FILE" || { echo "App build file not found"; find project/unpacked -type f | head -60; exit 1; }
           PROJECT_DIR=$(dirname "$(dirname "$APP_BUILD_FILE")")
           cd "$PROJECT_DIR"
           echo "Building from: $PROJECT_DIR"
-          gradle :app:assembleDebug --stacktrace
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew :app:assembleDebug --stacktrace
+          else
+            gradle :app:assembleDebug --stacktrace
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: ZaadExchanger-APK
-          path: project/**/app/build/outputs/apk/debug/*.apk
+          path: project/unpacked/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
