@@ -17,24 +17,22 @@ jobs:
       - name: Extract project
         run: |
           unzip -o hage.pr.zip -d project
-          find project -type f | head -40
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build APK
         run: |
           APP_BUILD_FILE=$(find project -type f \( -path '*/app/build.gradle' -o -path '*/app/build.gradle.kts' \) -print -quit)
-          test -n "$APP_BUILD_FILE" || { echo "App build file not found"; exit 1; }
+          test -n "$APP_BUILD_FILE" || { echo "App build file not found"; find project -type f | head -60; exit 1; }
           PROJECT_DIR=$(dirname "$(dirname "$APP_BUILD_FILE")")
           cd "$PROJECT_DIR"
           echo "Building from: $PROJECT_DIR"
-          gradle :app:tasks --all
-          gradle :app:assembleDebug
+          gradle :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: ZaadExchanger-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
