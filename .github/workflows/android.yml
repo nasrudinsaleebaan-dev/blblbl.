@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -23,7 +24,14 @@ jobs:
         run: unzip -q -o hage.pr.zip -d project
 
       - name: Extract Android project
-        run: unzip -q -o project/ZaadExchanger-AndroidStudio-2.zip -d project/unpacked
+        run: |
+          INNER_ZIP=$(find project -type f -name 'ZaadExchanger-AndroidStudio-2.zip' -print -quit)
+          if [ -z "$INNER_ZIP" ]; then
+            echo "Android project ZIP not found:"
+            find project -maxdepth 4 -type f
+            exit 1
+          fi
+          unzip -q -o "$INNER_ZIP" -d project/unpacked
 
       - name: Fix JVM targets
         run: |
