@@ -25,7 +25,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          INNER_ZIP=$(find project -type f -name 'ZaadExchanger-AndroidStudio-2.zip' -print -quit)
+          INNER_ZIP=$(find project -type f -name 'ZaadExchanger-AndroidStudio-2 (2).zip' -print -quit)
           if [ -z "$INNER_ZIP" ]; then
             echo "Android project ZIP not found:"
             find project -maxdepth 4 -type f
